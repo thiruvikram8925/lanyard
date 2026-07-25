@@ -303,6 +303,8 @@ export default function CustomizationPanel({ currentStep, setCurrentStep, onSubm
   const patternInputRef = useRef(null);
   const fileInputRef = useRef(null);
   const [expandedSection, setExpandedSection] = useState('strap');
+  const [editSubSection, setEditSubSection] = useState('uniform'); // 'uniform' | 'safety' | 'clip' | 'length' | 'width'
+  const [editSubExpanded, setEditSubExpanded] = useState(false); // sidebar sub-section list toggle
   const [activeImageUpload, setActiveImageUpload] = useState(null);
   const [templateFilter, setTemplateFilter] = useState({
     orientation: 'all',
@@ -449,36 +451,59 @@ export default function CustomizationPanel({ currentStep, setCurrentStep, onSubm
     }
   };
 
-  const content = [
-    <div key="strap-hardware" className="space-y-6">
-      <div>
-        <FieldLabel label="Lanyard Width" hint="Choose the strap width" />
-        <OptionGrid items={widths} selected={design.width} onChange={(value) => setField('width', value)} icon={Ruler} />
+  // ── EDIT sub-section content map ──────────────────────────────────────────
+  const editSubSectionContent = {
+    uniform: (
+      <div key="sub-uniform" className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <FieldLabel label="Uniform Customizer" hint="Apply color or pattern to 3D characters" />
+        <div className="flex items-center gap-2 mb-3">
+          <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-gradient-to-br from-[#5d5fef] to-[#7c3aed] text-white shadow-md">
+            <Zap size={14} />
+          </div>
+          <p className="text-[10px] text-slate-400 font-medium">Select a color or upload a pattern to apply to the characters</p>
+        </div>
+        <div className="p-5 rounded-[24px] border border-indigo-100 bg-indigo-50/10 space-y-5">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <span className="text-xs font-black text-indigo-600 flex items-center gap-1.5">
+              <CheckCircle2 size={14} /> Uniform Mode
+            </span>
+            <button type="button" onClick={() => { setField('premiumUniformColor', '#f1f5f9'); setField('premiumUniformTextureUrl', ''); setField('premiumUniformFileName', ''); showToast('Uniform customization reset.', 'info'); }} className="text-[10px] font-bold text-slate-400 hover:text-red-500 uppercase tracking-wider transition-colors">Reset</button>
+          </div>
+          <div className="space-y-2">
+            <FieldLabel label="Uniform Base Color" hint="Extracted by AI or custom selected" />
+            <div className="flex items-center gap-3">
+              <input type="color" value={design.premiumUniformColor || '#f1f5f9'} onChange={(e) => setField('premiumUniformColor', e.target.value)} className="h-10 w-12 cursor-pointer rounded-xl border border-slate-200 bg-white p-1" />
+              <input type="text" value={design.premiumUniformColor || ''} onChange={(e) => setField('premiumUniformColor', e.target.value)} placeholder="#f1f5f9" className="flex-1 rounded-xl border border-slate-200 bg-[#f8faff] px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-[#5d5fef] uppercase" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <FieldLabel label="Uniform Pattern / Fabric" hint="Upload pattern to apply to character's shirt" />
+            <div className="space-y-3">
+              <DropzoneField label="Upload Uniform Image" hint="PNG, JPG, or WEBP — Instantly apply pattern to 3D characters" accept=".png,.jpg,.jpeg,.webp" fileName={design.premiumUniformFileName || 'No file selected'} onFileSelect={handleUniformUpload} />
+              {design.premiumUniformFileName && (
+                <div className="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-100">
+                  <div className="flex items-center gap-2 min-w-0">
+                    {design.premiumUniformTextureUrl && (<div className="w-8 h-8 rounded-lg bg-slate-100 overflow-hidden border border-slate-200 shrink-0"><img src={design.premiumUniformTextureUrl} className="w-full h-full object-cover" alt="" /></div>)}
+                    <span className="text-[11px] font-bold text-slate-600 truncate">{design.premiumUniformFileName}</span>
+                  </div>
+                  <button type="button" onClick={() => { setField('premiumUniformTextureUrl', ''); setField('premiumUniformFileName', ''); }} className="text-[10px] font-black text-red-400 hover:text-red-600 transition-colors uppercase tracking-wider">Remove</button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
-      <div className="pt-4 border-t border-[#eef2f6]">
-        <FieldLabel label="Lanyard Length" hint="Choose the strap length" />
-        <OptionGrid items={lengths} selected={design.length || '38'} onChange={(value) => setField('length', value)} icon={Ruler} />
-      </div>
-      <div className="pt-4 border-t border-[#eef2f6]">
-        <FieldLabel label="Clip Type" hint="Choose your attachment" />
-        <OptionGrid items={clipTypes} selected={design.clipType} onChange={(value) => setField('clipType', value)} icon={Paperclip} />
-      </div>
-      <div className="pt-4 border-t border-[#eef2f6]">
+    ),
+    safety: (
+      <div key="sub-safety" className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
         <FieldLabel label="Safety & Accessories" hint="Optional extras" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {accessoryOptions.map((item) => {
             const active = design.accessories.includes(item.label);
             return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => toggleAccessory(item.label)}
-                className={`flex min-h-[80px] flex-col rounded-[20px] border-2 p-3 text-left transition-all duration-300 ${active ? 'border-[#5d5fef] bg-[#5d5fef]/5 text-[#5d5fef]' : 'border-[#eef2f6] bg-white text-[#1a1a1a] hover:border-[#5d5fef]/30'}`}
-              >
+              <button key={item.label} type="button" onClick={() => toggleAccessory(item.label)} className={`flex min-h-[80px] flex-col rounded-[20px] border-2 p-3 text-left transition-all duration-300 ${active ? 'border-[#5d5fef] bg-[#5d5fef]/5 text-[#5d5fef]' : 'border-[#eef2f6] bg-white text-[#1a1a1a] hover:border-[#5d5fef]/30'}`}>
                 <div className="flex items-center justify-between mb-2">
-                  <div className={`flex h-8 w-8 items-center justify-center rounded-[10px] ${active ? 'bg-[#5d5fef] text-white' : 'bg-[#f8faff] text-[#5d5fef]'}`}>
-                    <Shield size={16} />
-                  </div>
+                  <div className={`flex h-8 w-8 items-center justify-center rounded-[10px] ${active ? 'bg-[#5d5fef] text-white' : 'bg-[#f8faff] text-[#5d5fef]'}`}><Shield size={16} /></div>
                   {active && <CheckCircle2 size={16} />}
                 </div>
                 <div className="text-[13px] font-bold leading-tight">{item.label}</div>
@@ -487,98 +512,31 @@ export default function CustomizationPanel({ currentStep, setCurrentStep, onSubm
           })}
         </div>
       </div>
-
-      <div className="pt-6 border-t border-[#eef2f6] space-y-4">
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-gradient-to-br from-[#5d5fef] to-[#7c3aed] text-white shadow-md">
-            <Zap size={14} />
-          </div>
-          <div>
-            <h4 className="text-[12px] font-black text-slate-800 uppercase tracking-wider">Uniform Customizer</h4>
-            <p className="text-[10px] text-slate-400 font-medium">Select a color or upload a pattern to apply to the characters</p>
-          </div>
-        </div>
-
-        <div className="p-5 rounded-[24px] border border-indigo-100 bg-indigo-50/10 space-y-5 animate-in fade-in duration-300">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <span className="text-xs font-black text-indigo-600 flex items-center gap-1.5">
-              <CheckCircle2 size={14} />
-              Uniform Mode
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setField('premiumUniformColor', '#f1f5f9');
-                setField('premiumUniformTextureUrl', '');
-                setField('premiumUniformFileName', '');
-                showToast('Uniform customization reset.', 'info');
-              }}
-              className="text-[10px] font-bold text-slate-400 hover:text-red-500 uppercase tracking-wider transition-colors"
-            >
-              Reset
-            </button>
-          </div>
-
-          {/* Uniform Color Picker */}
-          <div className="space-y-2">
-            <FieldLabel label="Uniform Base Color" hint="Extracted by AI or custom selected" />
-            <div className="flex items-center gap-3">
-              <input
-                type="color"
-                value={design.premiumUniformColor || '#f1f5f9'}
-                onChange={(e) => setField('premiumUniformColor', e.target.value)}
-                className="h-10 w-12 cursor-pointer rounded-xl border border-slate-200 bg-white p-1"
-              />
-              <input
-                type="text"
-                value={design.premiumUniformColor || ''}
-                onChange={(e) => setField('premiumUniformColor', e.target.value)}
-                placeholder="#f1f5f9"
-                className="flex-1 rounded-xl border border-slate-200 bg-[#f8faff] px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-[#5d5fef] uppercase"
-              />
-            </div>
-          </div>
-
-          {/* Uniform Image Uploader */}
-          <div className="space-y-2">
-            <FieldLabel label="Uniform Pattern / Fabric" hint="Upload pattern to apply to character's shirt" />
-            
-            <div className="space-y-3">
-              <DropzoneField
-                label="Upload Uniform Image"
-                hint="PNG, JPG, or WEBP — Instantly apply pattern to 3D characters"
-                accept=".png,.jpg,.jpeg,.webp"
-                fileName={design.premiumUniformFileName || 'No file selected'}
-                onFileSelect={handleUniformUpload}
-              />
-
-                {design.premiumUniformFileName && (
-                  <div className="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-100">
-                    <div className="flex items-center gap-2 min-w-0">
-                      {design.premiumUniformTextureUrl && (
-                        <div className="w-8 h-8 rounded-lg bg-slate-100 overflow-hidden border border-slate-200 shrink-0">
-                          <img src={design.premiumUniformTextureUrl} className="w-full h-full object-cover" alt="" />
-                        </div>
-                      )}
-                      <span className="text-[11px] font-bold text-slate-600 truncate">{design.premiumUniformFileName}</span>
-                    </div>
-                      <button
-                      type="button"
-                      onClick={() => {
-                        setField('premiumUniformTextureUrl', '');
-                        setField('premiumUniformFileName', '');
-
-                      }}
-                      className="text-[10px] font-black text-red-400 hover:text-red-600 transition-colors uppercase tracking-wider"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                )}
-              </div>
-          </div>
-        </div>
+    ),
+    clip: (
+      <div key="sub-clip" className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <FieldLabel label="Clip Type" hint="Choose your attachment" />
+        <OptionGrid items={clipTypes} selected={design.clipType} onChange={(value) => setField('clipType', value)} icon={Paperclip} />
       </div>
+    ),
+    length: (
+      <div key="sub-length" className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <FieldLabel label="Lanyard Length" hint="Choose the strap length" />
+        <OptionGrid items={lengths} selected={design.length || '38'} onChange={(value) => setField('length', value)} icon={Ruler} />
+      </div>
+    ),
+    width: (
+      <div key="sub-width" className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <FieldLabel label="Lanyard Width" hint="Choose the strap width" />
+        <OptionGrid items={widths} selected={design.width} onChange={(value) => setField('width', value)} icon={Ruler} />
+      </div>
+    )
+  };
+
+  const content = [
+    // Step 0 – renders only the active sub-section
+    <div key="strap-hardware">
+      {editSubSectionContent[editSubSection]}
     </div>,
 
     <div key="strap-design-entry" className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -903,7 +861,7 @@ export default function CustomizationPanel({ currentStep, setCurrentStep, onSubm
   return (
     <div className="flex h-full bg-[#f4f7fa] overflow-hidden relative border-r border-slate-100 p-4 gap-4">
       {/* ── Left Vertical Sidebar Tabs (Inspired by Reference) ────────────────────────── */}
-      <div className="w-[85px] flex flex-col bg-white shrink-0 z-20 relative rounded-[32px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/50 overflow-hidden">
+      <div className="w-[120px] flex flex-col bg-white shrink-0 z-20 relative rounded-[32px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/50 overflow-hidden">
         {/* Quick Actions Top */}
         <div className="p-4 flex flex-col gap-3 border-b border-slate-50">
           <button 
@@ -915,58 +873,128 @@ export default function CustomizationPanel({ currentStep, setCurrentStep, onSubm
           </button>
         </div>
 
-        <div className="flex-1 flex flex-col py-2">
+        <div className="flex-1 flex flex-col py-2 overflow-y-auto">
           {steps.map((step, idx) => {
             const Icon = step.icon;
             const isActive = idx === currentStep;
             const isCompleted = idx < currentStep;
+            const isEditTab = idx === 0;
 
             const handleTabClick = (index) => {
               setCurrentStep(index);
               if (index === 1) {
-                // Trigger strap editor with auto-next
                 window.dispatchEvent(new CustomEvent('open-strap-editor', { 
                   detail: { zone: 'center', autoNext: true } 
                 }));
               }
             };
 
+            // Edit sub-section items definition
+            const editSubItems = [
+              { key: 'uniform', label: 'Uniform', icon: Zap },
+              { key: 'safety',  label: 'Safety',  icon: Shield },
+              { key: 'clip',    label: 'Clip',    icon: Paperclip },
+              { key: 'length',  label: 'Length',  icon: Ruler },
+              { key: 'width',   label: 'Width',   icon: Ruler },
+            ];
+
             return (
               <div key={idx} className="flex flex-col">
-                <button
-                  onClick={() => handleTabClick(idx)}
-                  className={`flex flex-col items-center justify-center py-6 gap-2 transition-all relative group ${
-                    isActive ? 'text-[#5d5fef]' : 'text-slate-400 hover:text-slate-600'
-                  }`}
-                >
-                  {/* Selection Indicator Pill (Left side as per typical UI or Right as per previous) */}
-                  {isActive && (
-                    <motion.div
-                      layoutId="active-pill"
-                      className="absolute left-0 top-4 bottom-4 w-1 bg-[#5d5fef] rounded-r-full shadow-[2px_0_8px_rgba(93,95,239,0.3)]"
-                      initial={{ opacity: 0, x: -5 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                    />
-                  )}
+                {/* Main tab button */}
+                <div className="relative flex flex-col items-center">
+                  <button
+                    onClick={() => {
+                      handleTabClick(idx);
+                      // Toggle expand when clicking EDIT
+                      if (isEditTab) setEditSubExpanded(prev => !prev);
+                    }}
+                    className={`w-full flex flex-col items-center justify-center py-5 gap-1.5 transition-all relative group ${
+                      isActive ? 'text-[#5d5fef]' : 'text-slate-400 hover:text-slate-600'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.div
+                        layoutId="active-pill"
+                        className="absolute left-0 top-4 bottom-4 w-1 bg-[#5d5fef] rounded-r-full shadow-[2px_0_8px_rgba(93,95,239,0.3)]"
+                        initial={{ opacity: 0, x: -5 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                      />
+                    )}
+                    <div className={`transition-all duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-105'}`}>
+                      <Icon size={24} strokeWidth={isActive ? 2.5 : 2} />
+                    </div>
+                    <span className={`text-[9px] font-black uppercase tracking-widest transition-colors duration-300 ${
+                      isActive ? 'text-[#5d5fef]' : 'text-slate-400 group-hover:text-slate-600'
+                    }`}>
+                      {idx === 0 ? 'Edit' : idx === 1 ? 'Design' : idx === 2 ? 'Card' : 'Order'}
+                    </span>
+                    {isCompleted && !isActive && (
+                      <div className="absolute top-4 right-4 w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.5)]" />
+                    )}
+                  </button>
 
-                  <div className={`transition-all duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-105'}`}>
-                    <Icon size={24} strokeWidth={isActive ? 2.5 : 2} />
-                  </div>
-
-                  <span className={`text-[9px] font-black uppercase tracking-widest transition-colors duration-300 ${
-                    isActive ? 'text-[#5d5fef]' : 'text-slate-400 group-hover:text-slate-600'
-                  }`}>
-                    {idx === 0 ? 'Edit' : idx === 1 ? 'Design' : idx === 2 ? 'Card' : 'Order'}
-                  </span>
-                  
-                  {isCompleted && !isActive && (
-                    <div className="absolute top-4 right-4 w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.5)]" />
+                  {/* ↓ / ↑ chevron toggle — placed on the right side */}
+                  {isEditTab && isActive && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEditSubExpanded(prev => !prev);
+                      }}
+                      title={editSubExpanded ? 'Collapse sub-sections' : 'Expand sub-sections'}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-full bg-slate-50 hover:bg-[#5d5fef]/10 text-slate-400 hover:text-[#5d5fef] transition-all z-10"
+                    >
+                      {editSubExpanded
+                        ? <ChevronUp size={14} strokeWidth={3} />
+                        : <ChevronDown size={14} strokeWidth={3} />}
+                    </button>
                   )}
-                </button>
-                
-                {/* Reference-style subtle divider */}
-                {idx < steps.length - 1 && (
+                </div>
+
+                {/* ── Slide-down sub-section LABEL list ── */}
+                {isEditTab && isActive && (
+                  <AnimatePresence>
+                    {editSubExpanded && (
+                      <motion.div
+                        key="edit-submenu"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="flex flex-col py-1 bg-[#f8faff] border-y border-slate-100">
+                          {editSubItems.map(({ key, label, icon: SubIcon }) => {
+                            const subActive = editSubSection === key;
+                            return (
+                              <button
+                                key={key}
+                                onClick={() => setEditSubSection(key)}
+                                className={`flex flex-col items-center justify-center py-3 gap-1 w-full transition-all group/sub ${
+                                  subActive ? 'bg-white shadow-[inset_3px_0_0_#5d5fef]' : 'hover:bg-white/60'
+                                }`}
+                              >
+                                <div className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
+                                  subActive ? 'bg-[#5d5fef]/10 text-[#5d5fef]' : 'bg-slate-100 text-slate-400 group-hover/sub:text-slate-500'
+                                }`}>
+                                  <SubIcon size={13} strokeWidth={2.5} />
+                                </div>
+                                <span className={`text-[8px] font-black uppercase tracking-widest ${
+                                  subActive ? 'text-[#5d5fef]' : 'text-slate-400 group-hover/sub:text-slate-500'
+                                }`}>
+                                  {label}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                )}
+
+                {/* Divider between tabs */}
+                {idx < steps.length - 1 && !isActive && (
                   <div className="mx-6 h-[1px] bg-slate-50" />
                 )}
               </div>
@@ -993,7 +1021,7 @@ export default function CustomizationPanel({ currentStep, setCurrentStep, onSubm
           <div className="max-w-2xl mx-auto">
             <AnimatePresence mode="wait">
               <motion.div
-                key={currentStep}
+                key={currentStep === 0 ? `step-0-${editSubSection}` : currentStep}
                 initial={{ opacity: 0, x: 20, filter: 'blur(8px)' }}
                 animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
                 exit={{ opacity: 0, x: -20, filter: 'blur(8px)' }}
@@ -1005,11 +1033,15 @@ export default function CustomizationPanel({ currentStep, setCurrentStep, onSubm
                   <div className="flex items-center gap-2">
                     <div className="w-1 h-5 bg-[#5d5fef] rounded-full" />
                     <h2 className="text-[18px] font-black text-slate-800 tracking-tight leading-none">
-                      {steps[currentStep].title}
+                      {currentStep === 0
+                        ? { uniform: 'Uniform Customizer', safety: 'Safety & Accessories', clip: 'Clip Type', length: 'Lanyard Length', width: 'Lanyard Width' }[editSubSection]
+                        : steps[currentStep].title}
                     </h2>
                   </div>
                   <p className="text-[11px] text-slate-400 font-medium ml-3">
-                    {steps[currentStep].subtitle}
+                    {currentStep === 0
+                      ? { uniform: 'Apply color or pattern to 3D characters', safety: 'Optional safety extras & accessories', clip: 'Choose your attachment clip', length: 'Choose the strap length', width: 'Choose the strap width' }[editSubSection]
+                      : steps[currentStep].subtitle}
                   </p>
                 </div>
 
