@@ -616,83 +616,70 @@ export default function CustomizationPanel({ currentStep, setCurrentStep, onSubm
       </div>
     </div>,
 
-    <div key="id-card" className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <button 
-        onClick={() => {
-          window.dispatchEvent(new CustomEvent('navigate-to-cropping-hub'));
-        }}
-        className="w-full py-3 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white rounded-2xl font-bold text-[13px] shadow-md shadow-blue-200/40 transition-all active:scale-[0.97] flex items-center justify-center gap-2 group"
-      >
-        <Crop size={16} className="group-hover:scale-110 transition-transform" />
-        Open Customizer
-        <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
-      </button>
-
-      {/* Compact Hero Card */}
-      <div className="relative overflow-hidden rounded-[24px] border border-indigo-100 bg-gradient-to-br from-indigo-50/80 via-white to-violet-50/60 p-5">
-        {/* Decorative glow */}
-        <div className="absolute -top-8 -right-8 w-28 h-28 bg-indigo-400/10 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-6 -left-6 w-20 h-20 bg-violet-400/10 rounded-full blur-2xl pointer-events-none" />
+    <div key="id-card" className="space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      {/* Primary Call to Action: ID Card Designer */}
+      <div className="group relative overflow-hidden rounded-[32px] bg-white border-2 border-transparent hover:border-[#5d5fef]/30 shadow-sm hover:shadow-xl transition-all duration-500">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#5d5fef]/5 to-transparent opacity-50" />
+        <div className="absolute -right-10 -top-10 w-40 h-40 bg-[#5d5fef]/10 rounded-full blur-3xl group-hover:bg-[#5d5fef]/20 transition-all duration-700" />
         
-        <div className="relative z-10 flex items-start gap-3.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5d5fef] to-[#7c3aed] text-white shadow-lg shadow-indigo-200/50">
-            <CreditCard size={18} />
+        <div className="relative z-10 p-6 flex flex-col items-center text-center">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#5d5fef] to-[#7c3aed] flex items-center justify-center text-white shadow-lg shadow-indigo-200/50 mb-4 transform group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500">
+            <CreditCard size={32} strokeWidth={1.5} />
           </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="text-[14px] font-black text-slate-900 tracking-tight leading-tight">ID Card Designer</h3>
-            <p className="text-[11px] text-slate-500 font-medium mt-0.5 leading-snug">
-              100+ templates · Drag & drop · Custom branding
-            </p>
-          </div>
+          
+          <h3 className="text-[18px] font-black text-slate-900 tracking-tight mb-2">
+            Design Your ID Card
+          </h3>
+          <p className="text-[12px] text-slate-500 font-medium leading-relaxed max-w-[200px] mb-6">
+            Access 100+ premium layouts, drag & drop tools, and custom smart fields.
+          </p>
+          
+          <button 
+            onClick={() => {
+              if (window.dispatchEvent) {
+                window.dispatchEvent(new CustomEvent('open-id-card-editor'));
+              }
+            }}
+            className="w-full py-3.5 bg-gradient-to-r from-[#5d5fef] to-[#7c3aed] hover:from-[#4a4cd9] hover:to-[#6d28d9] text-white rounded-[16px] font-black text-[13px] shadow-md shadow-indigo-200/40 transition-all active:scale-[0.97] flex items-center justify-center gap-2"
+          >
+            LAUNCH DESIGNER
+            <ChevronRight size={16} />
+          </button>
         </div>
-        
-        <button 
-          onClick={() => {
-            if (window.dispatchEvent) {
-              window.dispatchEvent(new CustomEvent('open-id-card-editor'));
-            }
-          }}
-          className="relative z-10 w-full mt-4 py-2.5 bg-gradient-to-r from-[#5d5fef] to-[#7c3aed] hover:from-[#4a4cd9] hover:to-[#6d28d9] text-white rounded-full font-bold text-[12px] shadow-md shadow-indigo-200/40 transition-all active:scale-[0.97] flex items-center justify-center gap-2 group"
-        >
-          <CreditCard size={14} className="group-hover:scale-110 transition-transform" />
-          Open Designer
-          <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
-        </button>
       </div>
 
-      {/* Compact Feature Badges */}
-      <div className="flex gap-2">
+      {/* Grid for secondary tools */}
+      <div className="grid grid-cols-2 gap-3">
+        {/* Photo Customizer */}
         <button 
           onClick={() => {
             if (window.dispatchEvent) {
-              window.dispatchEvent(new CustomEvent('open-id-card-editor'));
+              window.dispatchEvent(new CustomEvent('navigate-to-cropping-hub'));
             }
           }}
-          className="text-left w-full flex-1 flex items-center gap-2.5 p-3 rounded-2xl border border-[#eef2f6] bg-white hover:border-indigo-300 hover:bg-indigo-50/50 transition-all"
+          className="relative overflow-hidden flex flex-col items-start p-4 rounded-[24px] bg-white border border-slate-100 hover:border-cyan-200 hover:shadow-md transition-all group text-left"
         >
-          <div className="w-8 h-8 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-500 shrink-0">
-            <LayoutTemplate size={14} />
+          <div className="w-10 h-10 rounded-xl bg-cyan-50 flex items-center justify-center text-cyan-600 mb-3 group-hover:scale-110 transition-transform">
+            <Crop size={18} strokeWidth={2} />
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-bold text-slate-800 leading-tight">Templates</div>
-            <div className="text-[9px] text-slate-400 leading-tight">Pro layouts</div>
-          </div>
+          <span className="text-[13px] font-black text-slate-800 tracking-tight mb-1">Photo Editor</span>
+          <span className="text-[10px] text-slate-500 font-medium line-clamp-2">Crop & tune employee photos perfectly</span>
         </button>
+
+        {/* Templates & Smart Fields shortcut */}
         <button 
           onClick={() => {
             if (window.dispatchEvent) {
               window.dispatchEvent(new CustomEvent('open-id-card-editor'));
             }
           }}
-          className="text-left w-full flex-1 flex items-center gap-2.5 p-3 rounded-2xl border border-[#eef2f6] bg-white hover:border-violet-300 hover:bg-violet-50/50 transition-all"
+          className="relative overflow-hidden flex flex-col items-start p-4 rounded-[24px] bg-white border border-slate-100 hover:border-violet-200 hover:shadow-md transition-all group text-left"
         >
-          <div className="w-8 h-8 rounded-xl bg-violet-50 flex items-center justify-center text-violet-500 shrink-0">
-            <Type size={14} />
+          <div className="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center text-violet-600 mb-3 group-hover:scale-110 transition-transform">
+            <LayoutTemplate size={18} strokeWidth={2} />
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-bold text-slate-800 leading-tight">Smart Fields</div>
-            <div className="text-[9px] text-slate-400 leading-tight">Auto-mapped</div>
-          </div>
+          <span className="text-[13px] font-black text-slate-800 tracking-tight mb-1">Smart Fields</span>
+          <span className="text-[10px] text-slate-500 font-medium line-clamp-2">Auto-mapped names & roles</span>
         </button>
       </div>
     </div>,
@@ -854,7 +841,13 @@ export default function CustomizationPanel({ currentStep, setCurrentStep, onSubm
 
   const handleBack = () => {
     if (currentStep > 0) {
-      setCurrentStep(currentStep - 1);
+      const nextStep = currentStep - 1;
+      setCurrentStep(nextStep);
+      if (nextStep === 1) {
+        window.dispatchEvent(new CustomEvent('open-strap-editor', { 
+          detail: { zone: 'center', autoNext: true } 
+        }));
+      }
     }
   };
 
@@ -863,17 +856,17 @@ export default function CustomizationPanel({ currentStep, setCurrentStep, onSubm
       {/* ── Left Vertical Sidebar Tabs (Inspired by Reference) ────────────────────────── */}
       <div className="w-[120px] flex flex-col bg-white shrink-0 z-20 relative rounded-[32px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/50 overflow-hidden">
         {/* Quick Actions Top */}
-        <div className="p-4 flex flex-col gap-3 border-b border-slate-50">
+        <div className="pt-6 pb-4 flex flex-col items-center justify-center border-b border-slate-50">
           <button 
             onClick={() => window.dispatchEvent(new CustomEvent('navigate-dashboard'))}
-            className="w-full aspect-square rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 hover:text-[#5d5fef] hover:bg-indigo-50 transition-all group"
+            className="w-12 h-12 rounded-[14px] bg-slate-50 flex items-center justify-center text-slate-400 hover:text-[#5d5fef] hover:bg-indigo-50 transition-all group"
             title="Back to Dashboard"
           >
             <ChevronLeft size={20} strokeWidth={2.5} className="group-hover:-translate-x-0.5 transition-transform" />
           </button>
         </div>
 
-        <div className="flex-1 flex flex-col py-2 overflow-y-auto">
+        <div className="flex-1 flex flex-col py-2 overflow-y-auto custom-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
           {steps.map((step, idx) => {
             const Icon = step.icon;
             const isActive = idx === currentStep;
@@ -934,21 +927,6 @@ export default function CustomizationPanel({ currentStep, setCurrentStep, onSubm
                     )}
                   </button>
 
-                  {/* ↓ / ↑ chevron toggle — placed on the right side */}
-                  {isEditTab && isActive && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setEditSubExpanded(prev => !prev);
-                      }}
-                      title={editSubExpanded ? 'Collapse sub-sections' : 'Expand sub-sections'}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-full bg-slate-50 hover:bg-[#5d5fef]/10 text-slate-400 hover:text-[#5d5fef] transition-all z-10"
-                    >
-                      {editSubExpanded
-                        ? <ChevronUp size={14} strokeWidth={3} />
-                        : <ChevronDown size={14} strokeWidth={3} />}
-                    </button>
-                  )}
                 </div>
 
                 {/* ── Slide-down sub-section LABEL list ── */}
@@ -971,7 +949,7 @@ export default function CustomizationPanel({ currentStep, setCurrentStep, onSubm
                                 key={key}
                                 onClick={() => setEditSubSection(key)}
                                 className={`flex flex-col items-center justify-center py-3 gap-1 w-full transition-all group/sub ${
-                                  subActive ? 'bg-white shadow-[inset_3px_0_0_#5d5fef]' : 'hover:bg-white/60'
+                                  subActive ? 'bg-white shadow-[inset_4px_0_0_#5d5fef]' : 'hover:bg-white/60'
                                 }`}
                               >
                                 <div className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
@@ -1003,14 +981,14 @@ export default function CustomizationPanel({ currentStep, setCurrentStep, onSubm
         </div>
         
         {/* Save Action Bottom */}
-        <div className="p-4 border-t border-slate-50">
+        <div className="pt-4 pb-6 flex flex-col items-center justify-center border-t border-slate-50">
           <button 
             onClick={() => window.dispatchEvent(new CustomEvent('save-project'))}
-            className="w-full aspect-square rounded-2xl bg-slate-50 flex flex-col items-center justify-center text-slate-400 hover:text-emerald-500 hover:bg-emerald-50 transition-all group"
+            className="w-12 h-12 rounded-[14px] bg-slate-50 flex flex-col items-center justify-center text-slate-400 hover:text-emerald-500 hover:bg-emerald-50 transition-all group"
             title="Save Project"
           >
-            <Save size={18} strokeWidth={2.5} className="group-hover:scale-110 transition-transform mb-1" />
-            <span className="text-[9px] font-black uppercase tracking-tighter group-hover:text-emerald-600">Save</span>
+            <Save size={18} strokeWidth={2.5} className="group-hover:scale-110 transition-transform mb-0.5" />
+            <span className="text-[7px] font-black uppercase tracking-tighter group-hover:text-emerald-600">Save</span>
           </button>
         </div>
       </div>
@@ -1054,58 +1032,7 @@ export default function CustomizationPanel({ currentStep, setCurrentStep, onSubm
           </div>
         </div>
 
-        {/* Navigation Footer */}
-        <div className="px-8 py-4 bg-white/80 backdrop-blur-md border-t border-slate-100 flex items-center justify-between z-10 shadow-[0_-10px_30px_rgba(0,0,0,0.02)]">
-          <div className="w-[80px] flex justify-start">
-            <button
-              onClick={handleBack}
-              disabled={currentStep === 0}
-              title="Previous"
-              className={`flex items-center justify-center w-10 h-10 rounded-full transition-all duration-300 ${
-                currentStep === 0 
-                  ? 'opacity-0 pointer-events-none' 
-                  : 'text-slate-400 hover:text-[#5d5fef] hover:bg-slate-100 active:scale-95 border border-transparent'
-              }`}
-            >
-              <ChevronLeft size={20} strokeWidth={3} />
-            </button>
-          </div>
 
-          <div className="flex items-center justify-center gap-1.5 px-4 bg-slate-50/50 py-2 rounded-full border border-slate-100/50">
-            {steps.map((_, i) => (
-              <div 
-                key={i} 
-                className={`h-1.5 rounded-full transition-all duration-500 ${
-                  i === currentStep 
-                    ? 'w-6 bg-[#5d5fef] shadow-[0_0_8px_rgba(93,95,239,0.4)]' 
-                    : i < currentStep 
-                      ? 'w-1.5 bg-emerald-400' 
-                      : 'w-1.5 bg-slate-200'
-                }`} 
-              />
-            ))}
-          </div>
-
-          <div className="w-[80px] flex justify-end">
-            {currentStep < steps.length - 1 ? (
-              <button
-                onClick={handleNext}
-                title="Continue"
-                className="group w-10 h-10 flex items-center justify-center bg-[#5d5fef] hover:bg-[#4a4cd9] text-white rounded-full transition-all active:scale-95"
-              >
-                <ChevronRight size={20} strokeWidth={3} className="group-hover:translate-x-0.5 transition-transform" />
-              </button>
-            ) : (
-              <button
-                onClick={onSubmit}
-                title="Finish"
-                className="flex items-center justify-center w-10 h-10 bg-emerald-500 hover:bg-emerald-600 text-white rounded-full transition-all active:scale-95"
-              >
-                <CheckCircle2 size={18} strokeWidth={3} />
-              </button>
-            )}
-          </div>
-        </div>
       </div>
     </div>
   );

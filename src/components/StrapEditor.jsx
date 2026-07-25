@@ -24,7 +24,12 @@ import {
   Trash2,
   Type,
   Undo2,
-  X,
+  Ruler,
+  CreditCard,
+  ShoppingBag,
+  ChevronLeft,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Group, Image, Layer, Rect, Stage, Text, Transformer } from 'react-konva';
@@ -1609,53 +1614,113 @@ export default function StrapEditor({ zone, onClose }) {
   return (
     <>
       <div className="fixed inset-0 z-[100] flex bg-[#f8faff] animate-in fade-in duration-300 overflow-hidden">
-        {/* 1. Tool Sidebar (Left) — Clean icon-based nav */}
-        <div className="strap-studio-tool-sidebar w-[82px] bg-white border-r border-slate-100 flex flex-col z-20 shrink-0">
-          {/* Brand Mark */}
-          <div className="px-3 pt-5 pb-3 flex flex-col items-center border-b border-slate-100">
-            <button onClick={onClose} className="w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-br from-[#5d5fef] to-[#7c3aed] text-white shadow-lg shadow-indigo-200/50 hover:shadow-indigo-300/60 transition-all active:scale-95" title="Close editor">
-              <X size={16} strokeWidth={2.5} />
+        {/* ── Left Vertical Sidebar Tabs (Integrated from CustomizationPanel) ────────────────────────── */}
+        <div className="w-[120px] bg-white border-r border-slate-100 flex flex-col z-20 shrink-0 relative overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)] border-white/50">
+          {/* Quick Actions Top */}
+          <div className="pt-6 pb-4 flex flex-col items-center justify-center border-b border-slate-50">
+            <button 
+              onClick={() => {
+                onClose(false);
+                window.dispatchEvent(new CustomEvent('navigate-dashboard'));
+              }}
+              className="w-12 h-12 rounded-[14px] bg-slate-50 flex items-center justify-center text-slate-400 hover:text-[#5d5fef] hover:bg-indigo-50 transition-all group"
+              title="Back to Dashboard"
+            >
+              <ChevronLeft size={20} strokeWidth={2.5} className="group-hover:-translate-x-0.5 transition-transform" />
             </button>
-            <span className="mt-2 text-[8px] font-black text-slate-400 uppercase tracking-[0.15em]">Lanyard</span>
-            <span className="text-[7px] font-bold text-slate-300 uppercase tracking-wider">Designer</span>
           </div>
 
-          {/* Primary Nav Tabs */}
-          <div className="flex-1 flex flex-col items-center py-4 gap-1 overflow-y-auto">
+          <div className="flex-1 flex flex-col py-2 overflow-y-auto custom-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
             {[
-              { id: 'design', icon: Palette, label: 'Design' },
-              { id: 'elements', icon: ImageIcon, label: 'Elements' },
-              { id: 'patterns', icon: Sparkles, label: 'Patterns' },
-              { id: 'text', icon: Type, label: 'Text' },
-              { id: 'uploads', icon: ImageIcon, label: 'Uploads' },
-            ].map(tab => {
-              const isActive = activeTab === tab.id;
+              { id: 0, title: 'Edit', icon: Ruler },
+              { id: 1, title: 'Design', icon: Palette },
+              { id: 2, title: 'Card', icon: CreditCard },
+              { id: 3, title: 'Order', icon: ShoppingBag }
+            ].map((step, idx) => {
+              const Icon = step.icon;
+              const isActive = idx === 1; // Always active in StrapEditor
+              const isCompleted = idx < 1;
+              const isDesignTab = idx === 1;
+              const designSubExpanded = true;
+
+              const designSubItems = [
+                { key: 'design', label: 'Design', icon: Palette },
+                { key: 'elements', label: 'Elements', icon: ImageIcon },
+                { key: 'patterns', label: 'Patterns', icon: Sparkles },
+                { key: 'text', label: 'Text', icon: Type },
+                { key: 'uploads', label: 'Uploads', icon: ImageIcon },
+              ];
+
               return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`relative flex flex-col items-center justify-center w-full py-3 gap-1.5 transition-all group ${isActive ? 'text-[#5d5fef]' : 'text-slate-400 hover:text-slate-600'}`}
-                >
-                  {isActive && (
-                    <div className="absolute left-0 top-2 bottom-2 w-[3px] bg-[#5d5fef] rounded-r-full shadow-[2px_0_8px_rgba(93,95,239,0.3)]" />
-                  )}
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 ${isActive ? 'bg-indigo-50 shadow-sm scale-105' : 'group-hover:bg-slate-50'}`}>
-                    <tab.icon size={18} strokeWidth={isActive ? 2.4 : 2} />
+                <div key={idx} className="flex flex-col">
+                  {/* Main tab button */}
+                  <div className="relative flex flex-col items-center">
+                    <button
+                      onClick={() => {
+                        if (idx === 0) {
+                          onClose(false); // Go back to Edit step
+                          // wait a tick for onClose to complete, then dispatch event
+                          setTimeout(() => {
+                            window.dispatchEvent(new CustomEvent('change-step', { detail: { step: 0 } }));
+                          }, 100);
+                        } else if (idx === 2) {
+                          onClose(true); // Close and auto-next
+                        }
+                      }}
+                      className={`w-full flex flex-col items-center justify-center py-5 gap-1.5 transition-all relative group ${
+                        isActive ? 'text-[#5d5fef]' : 'text-slate-400 hover:text-slate-600'
+                      }`}
+                    >
+                      {isActive && (
+                        <div className="absolute left-0 top-4 bottom-4 w-1 bg-[#5d5fef] rounded-r-full shadow-[2px_0_8px_rgba(93,95,239,0.3)]" />
+                      )}
+                      <div className={`transition-all duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-105'}`}>
+                        <Icon size={24} strokeWidth={isActive ? 2.5 : 2} />
+                      </div>
+                      <span className={`text-[9px] font-black uppercase tracking-widest transition-colors duration-300 ${
+                        isActive ? 'text-[#5d5fef]' : 'text-slate-400 group-hover:text-slate-600'
+                      }`}>
+                        {step.title}
+                      </span>
+                      {isCompleted && !isActive && (
+                        <div className="absolute top-4 right-4 w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.5)]" />
+                      )}
+                    </button>
                   </div>
-                  <span className={`text-[8px] font-black uppercase tracking-[0.08em] transition-colors ${isActive ? 'text-[#5d5fef]' : 'text-slate-400 group-hover:text-slate-500'}`}>{tab.label}</span>
-                </button>
+
+                  {/* ── Slide-down sub-section LABEL list ── */}
+                  {isDesignTab && isActive && (
+                    <div className="overflow-hidden h-auto opacity-100 transition-all duration-300">
+                      <div className="flex flex-col py-1 bg-[#f8faff] border-y border-slate-100">
+                        {designSubItems.map(({ key, label, icon: SubIcon }) => {
+                          const subActive = activeTab === key;
+                          return (
+                            <button
+                              key={key}
+                              onClick={() => setActiveTab(key)}
+                              className={`flex flex-col items-center justify-center py-3 gap-1 w-full transition-all group/sub ${
+                                subActive ? 'bg-white shadow-[inset_4px_0_0_#5d5fef]' : 'hover:bg-white/60'
+                              }`}
+                            >
+                              <div className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
+                                subActive ? 'bg-[#5d5fef]/10 text-[#5d5fef]' : 'bg-slate-100 text-slate-400 group-hover/sub:text-slate-500'
+                              }`}>
+                                <SubIcon size={13} strokeWidth={2.5} />
+                              </div>
+                              <span className={`text-[8px] font-black uppercase tracking-widest ${
+                                subActive ? 'text-[#5d5fef]' : 'text-slate-400 group-hover/sub:text-slate-500'
+                              }`}>
+                                {label}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
               );
             })}
-          </div>
-
-          {/* Bottom Actions */}
-          <div className="px-3 pb-4 pt-2 border-t border-slate-100 flex flex-col items-center gap-2">
-            <button className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-300 hover:text-slate-500 hover:bg-slate-50 transition-all" title="Help">
-              <AlertTriangle size={15} />
-            </button>
-            <button className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-300 hover:text-slate-500 hover:bg-slate-50 transition-all" title="Settings">
-              <Rotate3d size={15} />
-            </button>
           </div>
         </div>
 

@@ -132,10 +132,12 @@ export default function App() {
     const handleDashboardNav = () => setActivePage('Dashboard');
     const handleSaveProject = () => handleSaveDraft();
     const handleOpenCroppingHub = () => setActivePage('IdCardPro');
+    const handleChangeStep = (e) => setCurrentStep(e.detail.step);
     
     window.addEventListener('navigate-dashboard', handleDashboardNav);
     window.addEventListener('save-project', handleSaveProject);
     window.addEventListener('navigate-to-cropping-hub', handleOpenCroppingHub);
+    window.addEventListener('change-step', handleChangeStep);
 
     // LANYARD-702: Keyboard shortcut for saving draft (Cmd+S / Ctrl+S)
     const handleKeyDown = (e) => {
@@ -152,6 +154,7 @@ export default function App() {
       window.removeEventListener('navigate-dashboard', handleDashboardNav);
       window.removeEventListener('save-project', handleSaveProject);
       window.removeEventListener('navigate-to-cropping-hub', handleOpenCroppingHub);
+      window.removeEventListener('change-step', handleChangeStep);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
