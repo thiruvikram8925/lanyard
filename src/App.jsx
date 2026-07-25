@@ -48,12 +48,12 @@ export default function App() {
   const [zoom, setZoom] = useState(0.65);
 
   // LANYARD-401: Derive auth state from context instead of parallel localStorage state
-  const { user, signIn, signOut } = useAuth();
+  const { user, signIn, signOut, setAuthUser } = useAuth();
 
   const handleLogin = (userData) => {
-    // Called by Login.jsx after successful API response — no-op here since
-    // authService already sets gotek_token/gotek_user and useAuth reads them.
-    // Navigation is handled below via user dependency.
+    // Update the AuthContext user state so the UI reflects the logged-in status
+    setAuthUser(userData);
+    
     if (userData.isAdmin) {
       setActivePage('AdminDashboard');
     } else {
@@ -321,9 +321,9 @@ export default function App() {
   const renderPage = () => {
     switch (activePage) {
       case 'AdminDashboard':
-        return user?.isAdmin ? <AdminDashboard /> : <Dashboard onNavigate={setActivePage} user={user} />;
+        return user?.isAdmin ? <AdminDashboard /> : <Dashboard onNavigate={setActivePage} user={user} setCurrentStep={setCurrentStep} />;
       case 'Dashboard':
-        return <Dashboard onNavigate={setActivePage} user={user} />;
+        return <Dashboard onNavigate={setActivePage} user={user} setCurrentStep={setCurrentStep} />;
       case 'Learning':
         return <Learning onNavigate={setActivePage} />;
       case 'Customizer':
@@ -351,7 +351,7 @@ export default function App() {
       case 'IdCardPro':
         return <IdCardPro />;
       default:
-        return <Dashboard onNavigate={setActivePage} user={user} />;
+        return <Dashboard onNavigate={setActivePage} user={user} setCurrentStep={setCurrentStep} />;
     }
   };
 

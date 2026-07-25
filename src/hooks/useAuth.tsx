@@ -9,6 +9,7 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ error: unknown }>;
   signOut: () => Promise<void>;
   updateUser: (updatedUser: Partial<User>) => void;
+  setAuthUser: (user: User | null) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -76,8 +77,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(newUser);
   };
 
+  const setAuthUser = (newUser: User | null) => {
+    setUser(newUser);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, isLoading, signUp, signIn, signOut, updateUser }}>
+    <AuthContext.Provider value={{ user, isLoading, signUp, signIn, signOut, updateUser, setAuthUser }}>
       {children}
     </AuthContext.Provider>
   );

@@ -26,6 +26,8 @@ import {
   Zap,
   Mail,
   Phone,
+  X,
+  Badge,
 } from 'lucide-react';
 import { formatCurrency } from '../lib/pricing';
 import { useConfiguratorStore } from '../store/useConfiguratorStore';
@@ -83,7 +85,7 @@ const OrderProgress = ({ status }) => {
   );
 };
 
-export default function Dashboard({ onNavigate, user }) {
+export default function Dashboard({ onNavigate, user, setCurrentStep }) {
   const [orders, setOrders] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [showInvoice, setShowInvoice] = useState(false);
@@ -91,6 +93,7 @@ export default function Dashboard({ onNavigate, user }) {
   const [filterStatus, setFilterStatus] = useState('All');
   const [designSnapshot, setDesignSnapshot] = useState(() => getStoredDesign());
   const [ordersDetailOpen, setOrdersDetailOpen] = useState(false);
+  const [isDesignPopupOpen, setIsDesignPopupOpen] = useState(false);
   const loadPreset = useConfiguratorStore((state) => state.loadPreset);
   const resetDesign = useConfiguratorStore((state) => state.resetDesign);
 
@@ -229,10 +232,7 @@ export default function Dashboard({ onNavigate, user }) {
           </div>
           <div className="flex gap-3 shrink-0 flex-wrap">
             <button 
-              onClick={() => {
-                resetDesign();
-                onNavigate('Customizer');
-              }} 
+              onClick={() => setIsDesignPopupOpen(true)}
               className="bg-white text-[#5d5fef] px-6 py-3 rounded-xl text-xs font-black uppercase tracking-wider hover:bg-[#f8faff] hover:scale-105 transition-all shadow-md"
             >
               Start Designing
@@ -326,7 +326,7 @@ export default function Dashboard({ onNavigate, user }) {
                 </div>
                 <button
                   type="button"
-                  onClick={() => onNavigate('Customizer')}
+                  onClick={() => setIsDesignPopupOpen(true)}
                   className="dash-btn-primary mt-6 inline-flex items-center justify-center gap-2"
                 >
                   <Plus size={18} />
@@ -670,6 +670,68 @@ export default function Dashboard({ onNavigate, user }) {
           isOpen={!!selectedOrder} 
           onClose={() => setSelectedOrder(null)} 
         />
+      )}
+
+      {/* Design Options Popup */}
+      {isDesignPopupOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+          <div className="relative w-full max-w-3xl overflow-hidden rounded-[2rem] shadow-2xl bg-white border border-slate-100 p-10 animate-in fade-in zoom-in duration-300">
+            <button 
+              onClick={() => setIsDesignPopupOpen(false)}
+              className="absolute top-5 right-5 text-slate-400 hover:text-slate-800 bg-slate-50 p-2.5 rounded-full hover:bg-slate-100 transition-colors"
+            >
+              <X size={24} />
+            </button>
+            
+            <h2 className="text-3xl md:text-4xl font-black text-center text-slate-800 mb-10 tracking-tight">
+              What would you like to design?
+            </h2>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-72">
+              {/* Lanyard Button - Ocean Blue Theme */}
+              <button
+                onClick={() => {
+                  resetDesign();
+                  if (setCurrentStep) setCurrentStep(0);
+                  onNavigate('Customizer');
+                  setIsDesignPopupOpen(false);
+                }}
+                className="group relative flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-blue-500 via-[#00a8ff] to-[#82e9ff] p-6 shadow-lg shadow-blue-500/20 transition-all duration-300 hover:scale-[1.03] hover:shadow-xl hover:shadow-blue-500/40 border-0"
+              >
+                <div className="absolute inset-0 bg-white/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                
+                {/* Custom Hanging Lanyard SVG */}
+                <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-white mb-5 transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105 drop-shadow-md">
+                  <path d="M10 14 Q 5 10 7 3 C 7 1 17 1 17 3 Q 19 10 14 14" />
+                  <path d="M10 14 L 14 14 L 13 17 L 11 17 Z" fill="currentColor" fillOpacity="0.2"/>
+                  <circle cx="12" cy="19.5" r="2.5" />
+                  <path d="M12 17 L 12 17.5" />
+                </svg>
+
+                <span className="text-2xl font-black text-white tracking-wide drop-shadow-sm">Lanyard</span>
+                <span className="mt-2 text-sm text-blue-50 text-center font-medium opacity-90">Design custom straps with full 3D preview</span>
+              </button>
+              
+              {/* ID Card Button - Deep Indigo Theme */}
+              <button
+                onClick={() => {
+                  resetDesign();
+                  if (setCurrentStep) setCurrentStep(2);
+                  onNavigate('Customizer');
+                  setIsDesignPopupOpen(false);
+                }}
+                className="group relative flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#4a4cd9] via-[#5d5fef] to-[#8b5cf6] p-6 shadow-lg shadow-[#5d5fef]/20 transition-all duration-300 hover:scale-[1.03] hover:shadow-xl hover:shadow-[#5d5fef]/40 border-0"
+              >
+                <div className="absolute inset-0 bg-white/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                
+                <CreditCard size={72} className="text-white mb-5 transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105 drop-shadow-md" />
+                
+                <span className="text-2xl font-black text-white tracking-wide drop-shadow-sm">ID Card</span>
+                <span className="mt-2 text-sm text-indigo-100 text-center font-medium opacity-90">Design professional badges and ID cards</span>
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
